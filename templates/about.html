@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}About{% endblock %}
+{% block crumbs %}<span>Configuration</span><i>/</i><b>About</b>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>About</h1><p class="lead">A web dashboard around a pure-Python PCAP analysis engine.</p></div>
+<div class="info-grid">
+  <section class="card"><h2>Project</h2>
+    <p>Network Traffic Analyzer reads saved packet captures, parses Ethernet, IPv4/IPv6, TCP, UDP, ICMP, ARP and DNS with no third-party packet libraries,
+    and runs a passive threat-detection engine. Each finding carries a severity, a MITRE ATT&amp;CK technique and a suggested fix.
+    This web interface lets you use that engine from a browser instead of the command line.</p>
+    <p class="muted small">The tool only reads capture files and never sends packets. Analyze traffic you own or are authorized to inspect.</p></section>
+  <section class="card"><h2>Technology</h2>
+    <dl class="kv"><dt>Analysis engine</dt><dd>Python (<code>Analyser.py</code>, <code>Detectors.py</code>, <code>Dashboard.py</code>)</dd>
+    <dt>Backend</dt><dd>Flask, JSON API under <code>/api</code></dd>
+    <dt>Frontend</dt><dd>HTML, CSS, vanilla JavaScript</dd>
+    <dt>Charts</dt><dd>Chart.js (bundled locally, works offline)</dd></dl></section>
+  <section class="card"><h2>Developer</h2>
+    <dl class="kv"><dt>Author</dt><dd>Ayush Singh Shivanshu</dd>
+    <dt>Source</dt><dd><a href="https://github.com/ayushsinghshivanshu/network_traffic_analyer" rel="noopener noreferrer" target="_blank">github.com/ayushsinghshivanshu/network_traffic_analyer</a></dd>
+    <dt>License</dt><dd>MIT</dd></dl></section>
+</div>
+{% endblock %}

@@ -1,0 +1,2 @@
+Flask>=3.0
+# optional, only for the engine's report.png:  matplotlib

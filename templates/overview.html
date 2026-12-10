@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block crumbs %}<span>Main menu</span><i>/</i><b>Overview</b>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Overview</h1><p class="lead">Summary of your most recent analysis.</p></div>
+<div id="ovLoading" class="empty">Loading…</div>
+<div class="alert err" id="ovError" role="alert" hidden></div>
+<div id="ovBody" hidden></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/overview.js') }}"></script>{% endblock %}

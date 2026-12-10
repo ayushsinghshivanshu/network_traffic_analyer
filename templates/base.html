@@ -1,0 +1,50 @@
+{% from "_icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{% endblock %} · Network Traffic Analyzer</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <a class="brand" href="{{ url_for('views.overview') }}">
+      <svg viewBox="0 0 24 24" class="brand-mark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><polyline points="7.5 12 10 12 11.5 9 13.5 15 15 12 16.5 12"/></svg>
+      <span><b>NetTraffic</b><small>Analyzer</small></span>
+    </a>
+    <nav>
+      {% for section, items in nav_sections.items() %}
+      <div class="nav-label">{{ section }}</div>
+      {% for f in items %}
+      <a class="nav-item{% if active == f.key %} active{% endif %}" href="{{ nav_href(f) }}"{% if active == f.key %} aria-current="page"{% endif %}>
+        {{ icon(f.icon) }}<span class="nav-text">{{ f.label }}</span>
+        {% if f.status == "upcoming" %}<span class="badge-up">UPCOMING</span>{% endif %}
+      </a>
+      {% endfor %}
+      {% endfor %}
+    </nav>
+    <div class="side-foot">
+      {% if auth_enabled %}
+      <form method="post" action="{{ url_for('auth.logout') }}"><button class="link-btn" type="submit">Sign out</button></form>
+      {% endif %}
+      <span>Passive analysis · read-only</span>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+        <svg viewBox="0 0 24 24" class="ic" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+      <div class="crumbs">{% block crumbs %}{% endblock %}</div>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

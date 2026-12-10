@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}PCAP Manager{% endblock %}
+{% block crumbs %}<span>Main menu</span><i>/</i><b>PCAP Manager</b>{% endblock %}
+{% block content %}
+<div class="page-head"><h1>PCAP Manager</h1>
+<p class="lead">Upload a capture, then analyze it with the Python engine.</p></div>
+
+<section class="card">
+  <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose a PCAP file to upload">
+    <svg viewBox="0 0 24 24" class="dz-ic" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><polyline points="7 9 12 4 17 9"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+    <p><b>Drop a .pcap file here</b> or click to browse</p>
+    <p class="muted small">Classic pcap format (.pcap, .cap). pcapng is not supported by the engine yet.</p>
+    <input type="file" id="fileInput" accept=".pcap,.cap" hidden>
+  </div>
+  <div class="progress" id="progress" hidden><div class="bar"><i id="progressBar"></i></div><span id="progressText" class="small muted"></span></div>
+  <div class="alert err" id="uploadError" role="alert" hidden></div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Uploaded files</h2><span class="muted small" id="fileCount"></span></div>
+  <div class="alert err" id="listError" role="alert" hidden></div>
+  <div class="table-wrap">
+    <table class="tbl" id="fileTable" hidden>
+      <thead><tr><th>File</th><th class="num">Size</th><th>Uploaded</th><th>Last analysis</th><th class="actions-col">Actions</th></tr></thead>
+      <tbody id="fileRows"></tbody>
+    </table>
+  </div>
+  <p class="empty" id="emptyState" hidden>No files yet. Upload a capture above to get started. Need one to try?
+  Run <code>python Analyser.py sample sample.pcap</code> to generate lab traffic with simulated attacks.</p>
+  <p class="empty" id="loading">Loading files…</p>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/pcap.js') }}"></script>{% endblock %}

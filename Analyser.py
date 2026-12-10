@@ -11,6 +11,8 @@ from collections import Counter, defaultdict
 from Detectors import run_detectors, ORDER, CLEAR
 from Dashboard import build_dashboard
 
+MAX_DURATION = 7 * 24 * 3600   # seconds; protects against corrupt timestamps
+
 PORTS = {20: "FTP", 21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP", 53: "DNS",
          67: "DHCP", 68: "DHCP", 80: "HTTP", 110: "POP3", 123: "NTP",
          143: "IMAP", 443: "HTTPS", 3306: "MySQL", 3389: "RDP", 8080: "HTTP-alt"}
@@ -108,6 +110,7 @@ def parse(data, link):
 def analyze(path, outdir, png=True, show=False):
     os.makedirs(outdir, exist_ok=True)
     proto, app, app_bytes, src_bytes, convs = Counter(), Counter(), Counter(), Counter(), Counter()
+    dst_bytes = Counter()
     sizes, timeline = [], defaultdict(lambda: [0, 0])
     ev = dict(syn=[], conn=[], arp=[], dns=[], icmp=[], clear=Counter())
     t0 = None
@@ -119,6 +122,7 @@ def analyze(path, outdir, png=True, show=False):
         sizes.append(size); timeline[sec][0] += 1; timeline[sec][1] += size
         if p["src"]:
             src_bytes[p["src"]] += size
+            dst_bytes[p["dst"]] += size
             convs[(p["src"], p["dst"], p["proto"])] += size
         f = p["flags"]
         if p["proto"] == "TCP" and f & 0x02 and not f & 0x10:      # SYN without ACK
@@ -136,6 +140,8 @@ def analyze(path, outdir, png=True, show=False):
     if not n:
         print("No packets found."); return
     dur, tot, avg = max(timeline) + 1, sum(sizes), sum(sizes) / len(sizes)
+    if dur > MAX_DURATION:
+        raise ValueError("Capture spans more than 7 days; its timestamps look corrupted.")
     alerts, risk = run_detectors(ev)
 
     lo, hi = min(sizes), max(sizes)
@@ -147,7 +153,9 @@ def analyze(path, outdir, png=True, show=False):
                  convs=[[s, d, pr, b] for (s, d, pr), b in convs.most_common(8)],
                  timeline=[timeline.get(s, [0, 0]) for s in range(dur)],
                  hist=[[int(lo + i * step), hist.get(i, 0)] for i in range(12)],
-                 alerts=alerts, risk=risk)
+                 alerts=alerts, risk=risk,
+                 transport=dict(proto.most_common()), dst_talkers=dst_bytes.most_common(8),
+                 size=dict(min=lo, avg=round(avg, 1), max=hi))
 
     print(f"\n=== Summary: {path} ===")
     print(f"Packets: {n} | Bytes: {tot} | Duration: {dur}s | Risk: {risk['score']}/100 ({risk['label']})")
@@ -189,6 +197,7 @@ def analyze(path, outdir, png=True, show=False):
             print("(matplotlib not installed: skipped report.png. The dashboard does not need it.)")
     if show:
         webbrowser.open("file://" + os.path.abspath(dash))
+    return stats
 
 
 # ---------- Lab traffic generator (writes a .pcap file only; sends nothing) ----------

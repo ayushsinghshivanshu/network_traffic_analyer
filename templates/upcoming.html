@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ feature.label }}{% endblock %}
+{% block crumbs %}<span>{{ feature.section.title() }}</span><i>/</i><b>{{ feature.label }}</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="title-row"><span class="hero-ic">{{ icon(feature.icon) }}</span><h1>{{ feature.label }}</h1><span class="badge-up lg">UPCOMING</span></div>
+  <p class="lead">This feature is not available yet. Here is what it is for and what it will do.</p>
+</div>
+<div class="info-grid">
+  <section class="card"><h2>Purpose</h2><p>{{ feature.purpose }}</p></section>
+  <section class="card"><h2>What it will provide</h2>
+    <ul class="check">{% for item in feature.provides %}<li>{{ item }}</li>{% endfor %}</ul>
+  </section>
+  <section class="card wide"><h2>How it will help you</h2><p>{{ feature.benefit }}</p></section>
+</div>
+<p class="muted small">Planned for development phase {{ feature.phase }}. Available now:
+  <a href="{{ url_for('views.pcap_manager') }}">upload and analyze a PCAP file</a>.</p>
+{% endblock %}

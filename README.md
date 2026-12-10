@@ -12,6 +12,14 @@ No Scapy, dpkt or pyshark: the Ethernet / IPv4 / IPv6 / TCP / UDP / ICMP / ARP /
 - Risk score (0-100) for the whole capture
 - CSV exports (`findings.csv`, `timeline.csv`, `protocols.csv`) and an optional matplotlib `report.png`
 
+## Web dashboard
+```bash
+pip install -r requirements.txt
+python app.py          # open http://127.0.0.1:5000
+```
+Upload a `.pcap` in **PCAP Manager**, click **Analyze**, and see results from the same engine in the browser.
+Design, API and roadmap: [docs/WEB_DASHBOARD.md](docs/WEB_DASHBOARD.md).
+
 ## Detections (passive, read-only)
 | Detection | Method | ATT&CK |
 |---|---|---|

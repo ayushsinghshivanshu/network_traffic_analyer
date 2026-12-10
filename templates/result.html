@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Analysis results{% endblock %}
+{% block crumbs %}<span>Main menu</span><i>/</i><a href="{{ url_for('views.pcap_manager') }}">PCAP Manager</a><i>/</i><b>Results</b>{% endblock %}
+{% block content %}
+<div id="resLoading" class="empty">Loading results…</div>
+<div class="alert err" id="resError" role="alert" hidden></div>
+<div id="resBody" hidden data-aid="{{ aid }}">
+  <div class="page-head split">
+    <div><h1 id="resTitle"></h1><p class="lead" id="resMeta"></p></div>
+    <div class="btn-row" id="resActions"></div>
+  </div>
+  <section class="kpis" id="kpis"></section>
+
+  <div class="grid-2 top-grid">
+    <section class="card"><h2>Risk score</h2><div class="risk-wrap"><canvas id="riskChart" aria-label="Risk score gauge"></canvas><div class="risk-num" id="riskNum"></div></div><div class="sev-row" id="sevRow"></div></section>
+    <section class="card"><h2>Traffic over time</h2><div class="chart-box tall"><canvas id="timelineChart"></canvas></div></section>
+  </div>
+
+  <section class="card">
+    <div class="card-head"><h2>Suspicious activity</h2><div class="chips" id="sevFilters" role="group" aria-label="Filter by severity"></div></div>
+    <div class="table-wrap"><table class="tbl" id="findingsTbl"><thead><tr><th>Severity</th><th>Detection</th><th>ATT&amp;CK</th><th>Source</th><th class="num">At (s)</th><th>Why it was flagged</th></tr></thead><tbody id="findingsRows"></tbody></table></div>
+    <p class="empty" id="noFindings" hidden>The detection engine found no suspicious activity in this capture.</p>
+  </section>
+
+  <div class="grid-3">
+    <section class="card"><h2>Protocols (application)</h2><div class="chart-box"><canvas id="protoChart"></canvas></div></section>
+    <section class="card"><h2>Transport layer</h2><div class="chart-box"><canvas id="transportChart"></canvas></div></section>
+    <section class="card"><h2>Packet size distribution</h2><div class="chart-box"><canvas id="sizeChart"></canvas></div><p class="muted small" id="sizeStats"></p></section>
+  </div>
+  <div class="grid-2">
+    <section class="card"><h2>Top sources (bytes sent)</h2><div class="chart-box"><canvas id="srcChart"></canvas></div></section>
+    <section class="card"><h2>Top destinations (bytes received)</h2><div class="chart-box"><canvas id="dstChart"></canvas></div></section>
+  </div>
+  <section class="card"><h2>Top conversations</h2>
+    <div class="table-wrap"><table class="tbl"><thead><tr><th>Source</th><th>Destination</th><th>Protocol</th><th class="num">Bytes</th></tr></thead><tbody id="convRows"></tbody></table></div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/results.js') }}"></script>
+{% endblock %}
