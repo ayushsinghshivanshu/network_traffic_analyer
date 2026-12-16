@@ -4,6 +4,7 @@ from flask import Blueprint, current_app, jsonify, request, send_from_directory
 from .services.engine import AnalysisError, run_analysis
 from .storage import DOWNLOADABLE, valid_id
 from .validation import ValidationError
+from .live_capture import CaptureError
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -62,6 +63,38 @@ def analyze_pcap(pid):
         current_app.logger.exception("Unexpected analysis failure")
         return error("Analysis failed unexpectedly.", 500)
     return jsonify(s.save_analysis(aid, meta, result)), 201
+
+
+
+
+# ---- live capture (local tcpdump wrapper) ----
+@bp.get("/live-capture/interfaces")
+def live_capture_interfaces():
+    try:
+        return jsonify(interfaces=current_app.extensions["live_capture"].interfaces())
+    except CaptureError as exc:
+        return error(str(exc), 503)
+
+
+@bp.get("/live-capture/status")
+def live_capture_status():
+    return jsonify(current_app.extensions["live_capture"].status())
+
+
+@bp.post("/live-capture/start")
+def live_capture_start():
+    try:
+        return jsonify(current_app.extensions["live_capture"].start((request.get_json(silent=True) or {}).get("interface"))), 201
+    except CaptureError as exc:
+        return error(str(exc), 400)
+
+
+@bp.post("/live-capture/stop")
+def live_capture_stop():
+    try:
+        return jsonify(pcap=current_app.extensions["live_capture"].stop()), 201
+    except CaptureError as exc:
+        return error(str(exc), 400)
 
 
 # ---- analyses ----

@@ -11,13 +11,16 @@ No Scapy, dpkt or pyshark: the Ethernet / IPv4 / IPv6 / TCP / UDP / ICMP / ARP /
 - **Self-contained dashboard** (`dashboard.html`): works offline, no libraries; findings are marked on the timeline and can be filtered by severity
 - Risk score (0-100) for the whole capture
 - CSV exports (`findings.csv`, `timeline.csv`, `protocols.csv`) and an optional matplotlib `report.png`
+- Live capture from the host machine through the system `tcpdump` utility; stopped captures are saved and analyzed automatically
+- Web workspaces: Packet Explorer (up to 5,000 indexed packets), Traffic Analysis, Threat Detection, Network Map, and Reports & History
+- Professional light interface with responsive navigation and searchable packet rows
 
 ## Web dashboard
 ```bash
 pip install -r requirements.txt
 python app.py          # open http://127.0.0.1:5000
 ```
-Upload a `.pcap` in **PCAP Manager**, click **Analyze**, and see results from the same engine in the browser.
+Upload a `.pcap` in **PCAP Manager**, click **Analyze**, then use the dedicated workspaces in the sidebar. Packet-level indexing is capped at the first 5,000 packets per analysis to keep saved reports responsive.
 Design, API and roadmap: [docs/WEB_DASHBOARD.md](docs/WEB_DASHBOARD.md).
 
 ## Detections (passive, read-only)

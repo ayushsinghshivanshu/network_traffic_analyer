@@ -111,13 +111,19 @@ def analyze(path, outdir, png=True, show=False):
     os.makedirs(outdir, exist_ok=True)
     proto, app, app_bytes, src_bytes, convs = Counter(), Counter(), Counter(), Counter(), Counter()
     dst_bytes = Counter()
-    sizes, timeline = [], defaultdict(lambda: [0, 0])
+    sizes, timeline, packet_rows = [], defaultdict(lambda: [0, 0]), []
     ev = dict(syn=[], conn=[], arp=[], dns=[], icmp=[], clear=Counter())
     t0 = None
     for ts, size, data, link in read_pcap(path):
         t0 = ts if t0 is None else t0
         t, p = ts - t0, parse(data, link)
         sec = int(t)
+        # Keep a bounded, useful packet index for the web explorer. Payload bytes are never stored.
+        if len(packet_rows) < 5000:
+            packet_rows.append(dict(index=len(packet_rows) + 1, time=round(t, 6), size=size,
+                                    src=p["src"] or "—", dst=p["dst"] or "—", proto=p["proto"],
+                                    app=p["app"], sport=p["sport"], dport=p["dport"],
+                                    flags=p["flags"], dns=p["dns"], arp=p["arp"]))
         proto[p["proto"]] += 1; app[p["app"]] += 1; app_bytes[p["app"]] += size
         sizes.append(size); timeline[sec][0] += 1; timeline[sec][1] += size
         if p["src"]:
@@ -155,7 +161,7 @@ def analyze(path, outdir, png=True, show=False):
                  hist=[[int(lo + i * step), hist.get(i, 0)] for i in range(12)],
                  alerts=alerts, risk=risk,
                  transport=dict(proto.most_common()), dst_talkers=dst_bytes.most_common(8),
-                 size=dict(min=lo, avg=round(avg, 1), max=hi))
+                 size=dict(min=lo, avg=round(avg, 1), max=hi), packets_index=packet_rows)
 
     print(f"\n=== Summary: {path} ===")
     print(f"Packets: {n} | Bytes: {tot} | Duration: {dur}s | Risk: {risk['score']}/100 ({risk['label']})")

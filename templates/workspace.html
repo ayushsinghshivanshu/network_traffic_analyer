@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ feature.label }}{% endblock %}
+{% block crumbs %}<span>Main menu</span><i>/</i><b>{{ feature.label }}</b>{% endblock %}
+{% block content %}
+<div class="page-head split"><div><h1>{{ feature.label }}</h1><p class="lead">{{ feature.purpose }}</p></div><div class="btn-row" id="workspaceActions"></div></div>
+<div id="workspaceEmpty" class="card empty" hidden>No completed analysis is available yet. Upload a PCAP in <a href="{{ url_for('views.pcap_manager') }}">PCAP Manager</a> and run an analysis first.</div>
+<div id="workspaceError" class="alert err" hidden role="alert"></div>
+<div id="workspaceBody" data-kind="{{ feature.key }}" data-aid="{{ aid or '' }}" hidden></div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/workspace.js') }}"></script>{% endblock %}

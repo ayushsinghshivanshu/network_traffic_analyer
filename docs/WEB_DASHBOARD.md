@@ -60,10 +60,8 @@ add it to the engine's `stats` dict (additive), then pass it through `services/e
 - Binds to localhost by default; Flask debug mode is never enabled.
 - Corrupt input: truncated files, header-only files, bogus timestamps and non-PCAP data all return a clear message, never a stack trace.
 
-## How to ship a feature (e.g. Packet Explorer)
-1. Add the route in `views.py` and the data endpoint in `api.py`; keep logic in the engine or a service module.
-2. In `features.py` set `status="ready"` and `endpoint="views.packet_explorer"`.
-3. The UPCOMING badge and info page disappear automatically. Add tests, then move to the next phase.
+## Implemented workspaces
+Packet Explorer, Traffic Analysis, Threat Detection, Network Map, and Reports & History are available from the sidebar. They reuse saved analysis JSON through `/api/analyses` and `/api/analyses/<id>`. The interface uses a formal light palette. The packet index stores parsed header metadata (not payload contents) for up to 5,000 packets per capture.
 
 ## Roadmap
 | Phase | Scope | Status |
@@ -72,15 +70,14 @@ add it to the engine's `stats` dict (additive), then pass it through `services/e
 | 2 | PCAP upload and file management | ✅ done |
 | 3 | Flask ↔ existing analyzer integration | ✅ done |
 | 4 | Real analysis results (stats, charts, findings, risk, engine outputs) | ✅ done |
-| 5 | Live capture (needs `scapy` or `tcpdump` + elevated privileges), Settings | next |
-| 6 | Packet Explorer, Traffic Analysis, Threat Detection pages | planned |
-| 7 | Network Map, Reports & History | planned |
-| 8 | Testing, optimisation, polish | planned |
+| 5 | Live capture (needs `scapy` or `tcpdump` + elevated privileges), Settings | planned |
+| 6 | Packet Explorer, Traffic Analysis, Threat Detection pages | ✅ done |
+| 7 | Network Map, Reports & History | ✅ done |
+| 8 | Testing, optimisation, polish | in progress |
 
 ### Known limitations and notes for later phases
 - **pcapng** is rejected (engine reads classic pcap only). Phase 5/6 could add conversion or a pcapng reader in the engine.
-- **Packet Explorer / evidence** needs per-packet data. The engine currently keeps only aggregates, so Phase 6 should add an optional
-  packet-record list to the engine (cap it, e.g. first 100k packets) rather than re-parsing in `webapp/`.
+- Packet Explorer indexes parsed packet metadata for the first 5,000 packets per analysis. It deliberately does not store packet payload bytes. Threat evidence links findings to nearby indexed packets by source host and event time; this is a useful navigation aid, not a full packet-forensic correlation.
 - Analysis runs **synchronously** inside the request (a 1 MB capture takes well under a second). For very large files, Phase 8 should move it to a background thread with a status endpoint.
 - Live capture will be the first feature that needs privileges; it must stay behind `NTA_ACCESS_KEY` and never run on a public interface.
 - The login has no rate limiting; it is meant for a trusted LAN, not the open internet.

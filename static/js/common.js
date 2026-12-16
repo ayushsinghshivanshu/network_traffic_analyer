@@ -14,7 +14,9 @@ const NTA = (() => {
   }
 
   async function api(path, opts = {}) {
-    const init = { method: opts.method || "GET", headers: { "X-Requested-With": "NTA" }, body: opts.body };
+    const headers = { "X-Requested-With": "NTA" };
+    if (opts.body && !(opts.body instanceof FormData)) headers["Content-Type"] = "application/json";
+    const init = { method: opts.method || "GET", headers, body: opts.body };
     let resp;
     try { resp = await fetch(path, init); } catch { throw new Error("Cannot reach the server. Is the app still running?"); }
     if (resp.status === 401) { location.href = "/login"; throw new Error("Authentication required."); }

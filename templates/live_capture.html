@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Live Capture{% endblock %}
+{% block crumbs %}<span>Main menu</span><i>/</i><b>Live Capture</b>{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Live Packet Capture</h1>
+  <p class="lead">Capture traffic from a network interface, save it as a PCAP, and send it directly to the existing analysis engine.</p>
+</div>
+<section class="card">
+  <div class="card-head"><h2>Capture configuration</h2><button class="btn" id="refreshInterfaces" type="button">Refresh interfaces</button></div>
+  <div class="form-row" style="display:flex;gap:12px;align-items:end;flex-wrap:wrap">
+    <label style="display:block;min-width:min(100%,320px);flex:1">Network interface
+      <select id="interfaceSelect" class="input" style="display:block;width:100%;margin-top:6px">
+        <option value="">Loading interfaces…</option>
+      </select>
+    </label>
+    <button class="btn primary" id="startCapture" type="button">Start capture</button>
+    <button class="btn danger" id="stopCapture" type="button" disabled>Stop &amp; analyze</button>
+  </div>
+  <p class="muted small" style="margin-top:12px">Live capture runs on the computer hosting this Flask app, not on the browser device. Choose an interface such as <code>en0</code> (Wi-Fi) on macOS.</p>
+  <div class="alert err" id="captureError" role="alert" hidden></div>
+</section>
+<section class="info-grid">
+  <div class="card">
+    <h2>Capture status</h2>
+    <div id="captureState" style="font-size:1.2rem;font-weight:650">Not running</div>
+    <dl class="kv" style="margin-top:14px">
+      <dt>Interface</dt><dd id="captureInterface">—</dd>
+      <dt>Duration</dt><dd id="captureDuration">00:00</dd>
+      <dt>File written</dt><dd id="captureBytes">0 B</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <h2>What happens next?</h2>
+    <p>When you stop capture, the PCAP is saved in PCAP Manager automatically. The application then runs the same analysis used for uploaded files and opens the results page.</p>
+    <p class="muted small">Capture is passive. Only capture traffic on networks and devices you own or are authorized to monitor.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/live_capture.js') }}"></script>{% endblock %}

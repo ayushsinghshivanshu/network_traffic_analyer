@@ -166,3 +166,29 @@ def test_upload_size_limit(tmp_path):
     r = c.post("/api/pcaps", headers=H, data={"file": (io.BytesIO(b"x" * 5000), "a.pcap")},
                content_type="multipart/form-data")
     assert r.status_code == 413 and "too large" in r.get_json()["error"]
+
+
+# ---------- live capture API contract ----------
+def test_live_capture_status_and_interfaces(client, app):
+    class FakeCapture:
+        def interfaces(self):
+            return [{"name": "en0", "description": "Wi-Fi"}]
+        def status(self):
+            return {"running": False, "interface": None, "elapsed_seconds": 0, "bytes_written": 0}
+    app.extensions["live_capture"] = FakeCapture()
+    assert client.get("/api/live-capture/interfaces").get_json()["interfaces"][0]["name"] == "en0"
+    assert client.get("/api/live-capture/status").get_json()["running"] is False
+
+
+def test_live_capture_start_and_stop_api(client, app):
+    class FakeCapture:
+        def start(self, interface):
+            assert interface == "en0"
+            return {"running": True, "interface": "en0", "elapsed_seconds": 0, "bytes_written": 24}
+        def stop(self):
+            return {"id": "a" * 32, "name": "live-capture.pcap"}
+    app.extensions["live_capture"] = FakeCapture()
+    started = client.post("/api/live-capture/start", headers=H, json={"interface": "en0"})
+    stopped = client.post("/api/live-capture/stop", headers=H)
+    assert started.status_code == 201 and started.get_json()["running"] is True
+    assert stopped.status_code == 201 and stopped.get_json()["pcap"]["name"] == "live-capture.pcap"

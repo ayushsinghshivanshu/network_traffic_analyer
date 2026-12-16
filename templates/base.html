@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{% endblock %} · Network Traffic Analyzer</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v=20261216-light2">
 </head>
 <body>
 <div class="shell">
@@ -44,7 +44,7 @@
   </div>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<script src="{{ url_for('static', filename='js/common.js') }}"></script>
+<script src="{{ url_for('static', filename='js/common.js') }}?v=20261216-workspaces2"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

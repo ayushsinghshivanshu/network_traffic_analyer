@@ -58,5 +58,6 @@ def shape(s):
         conversations=[dict(src=a, dst=b, proto=p, bytes=n) for a, b, p, n in s["convs"]],
         timeline=_downsample(s["timeline"]),
         findings=s["alerts"],
+        packets_index=s.get("packets_index", []),
         files=["findings.csv", "timeline.csv", "protocols.csv", "dashboard.html"],
     )

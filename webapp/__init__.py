@@ -5,6 +5,7 @@ from .auth import bp as auth_bp, init_auth
 from .config import ROOT, Config
 from .features import FEATURES
 from .storage import Store
+from .live_capture import LiveCapture
 from .views import bp as views_bp
 
 
@@ -14,6 +15,7 @@ def create_app(overrides=None):
     app.config.update(overrides or {})
     app.extensions["store"] = Store(app.config["UPLOAD_DIR"], app.config["OUTPUT_DIR"],
                                     app.config["ALLOWED_EXTENSIONS"])
+    app.extensions["live_capture"] = LiveCapture(app.extensions["store"])
     init_auth(app)
     for bp in (auth_bp, views_bp, api_bp):
         app.register_blueprint(bp)
